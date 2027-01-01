@@ -58,28 +58,28 @@ final class StringDataOutput implements DataOutput {
     }
 
     @Override
-    public void write(final int b) {
-        this.writeByte(b);
+    public void write(final int bytes) {
+        this.writeByte(bytes);
     }
 
     @Override
-    public void write(final byte[] b) {
-        Objects.requireNonNull(b, "bytes");
+    public void write(final byte[] bytes) {
+        Objects.requireNonNull(bytes, "bytes");
 
         this.write(
-            b,
+            bytes,
             0,
-            b.length
+            bytes.length
         );
     }
 
     @Override
-    public void write(final byte[] b,
+    public void write(final byte[] bytes,
                       final int off,
                       final int len) {
-        Objects.requireNonNull(b, "bytes");
+        Objects.requireNonNull(bytes, "bytes");
 
-        final int size = b.length;
+        final int size = bytes.length;
         if (off < 0 || off > size) {
             throw new IndexOutOfBoundsException("Invalid offset " + off + " < 0 or > " + size);
         }
@@ -91,7 +91,7 @@ final class StringDataOutput implements DataOutput {
 
         final int end = off + len;
         for (int i = off; i < end; i++) {
-            this.writeByte(b[i]);
+            this.writeByte(bytes[i]);
         }
     }
 
