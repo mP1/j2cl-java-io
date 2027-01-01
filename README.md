@@ -46,8 +46,7 @@ This assumes the above classes are not available in `com.vertispan.j2cl:jre`.
 
 #### Methods
 
-- `write(byte[])` throws `UnsupportedOperationException`
-- `write(byte[], int, int)` throws `UnsupportedOperationException`
+- `write(byte[])` and `write(byte[], int, int)` write each byte as a signed decimal value, just like `writeByte`. Read them back with one `readByte` per byte.
 - `writeChars` null throws `NullPointerException`
 - `writeUTF` null throws `NullPointerException`
 

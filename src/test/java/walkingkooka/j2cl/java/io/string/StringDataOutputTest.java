@@ -102,6 +102,86 @@ public final class StringDataOutputTest implements PackagePrivateClassTesting<St
     }
 
     @Test
+    public void testWriteByteArray() {
+        this.writeAndCheck(
+            (sdo) -> sdo.write(new byte[]{Byte.MIN_VALUE, -1, 0, Byte.MAX_VALUE}),
+            "-128,-1,0,127"
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayRange() {
+        this.writeAndCheck(
+            (sdo) -> {
+                sdo.writeInt(12);
+                sdo.write(new byte[]{1, 2, -3, 4}, 1, 2);
+                sdo.writeBoolean(true);
+            },
+            "12,2,-3,1"
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayEmpty() {
+        this.writeAndCheck(
+            (sdo) -> {
+                sdo.write(new byte[0]);
+                sdo.writeChar('A');
+                sdo.write(new byte[1], 1, 0);
+                sdo.writeByte(2);
+            },
+            "A2"
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayInvalidRangeFailsBeforeWriting() {
+        this.writeByteArrayInvalidRangeAndCheck(-1, 1, "Invalid offset -1 (expected 0 to 2)");
+        this.writeByteArrayInvalidRangeAndCheck(3, 0, "Invalid offset 3 (expected 0 to 2)");
+        this.writeByteArrayInvalidRangeAndCheck(0, -1, "Invalid length -1 (expected 0 to 2)");
+        this.writeByteArrayInvalidRangeAndCheck(1, 2, "Invalid length 2 (expected 0 to 1)");
+        this.writeByteArrayInvalidRangeAndCheck(1, Integer.MAX_VALUE, "Invalid length 2147483647 (expected 0 to 1)");
+    }
+
+    private void writeByteArrayInvalidRangeAndCheck(final int off,
+                                                    final int len,
+                                                    final String expectedMessage) {
+        this.writeAndCheck(
+            (sdo) -> this.checkEquals(
+                expectedMessage,
+                assertThrows(
+                    IndexOutOfBoundsException.class,
+                    () -> sdo.write(new byte[]{1, 2}, off, len)
+                ).getMessage()
+            ),
+            ""
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayNullFails() {
+        this.writeAndCheck(
+            (sdo) -> {
+                this.checkEquals(
+                    "bytes",
+                    assertThrows(
+                        NullPointerException.class,
+                        () -> sdo.write(null)
+                    ).getMessage()
+                );
+                this.checkEquals(
+                    "bytes",
+                    assertThrows(
+                        NullPointerException.class,
+                        () -> sdo.write(null, 0, 0)
+                    ).getMessage()
+                );
+            },
+            ""
+        );
+    }
+
+    @Test
     public void testWriteShort() {
         this.writeAndCheck(
             (sdo) -> sdo.writeShort((short) 0),
