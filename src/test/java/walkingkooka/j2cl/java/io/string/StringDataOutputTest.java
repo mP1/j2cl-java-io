@@ -20,6 +20,7 @@ package walkingkooka.j2cl.java.io.string;
 import org.junit.jupiter.api.Test;
 import walkingkooka.ToStringTesting;
 import walkingkooka.reflect.PackagePrivateClassTesting;
+import walkingkooka.reflect.ThrowableTesting;
 
 import java.util.function.Consumer;
 
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
 public final class StringDataOutputTest implements PackagePrivateClassTesting<StringDataOutput>,
+    ThrowableTesting,
     ToStringTesting {
 
     @Test
@@ -135,24 +137,60 @@ public final class StringDataOutputTest implements PackagePrivateClassTesting<St
     }
 
     @Test
-    public void testWriteByteArrayInvalidRangeFailsBeforeWriting() {
-        this.writeByteArrayInvalidRangeAndCheck(-1, 1, "Invalid offset -1 (expected 0 to 2)");
-        this.writeByteArrayInvalidRangeAndCheck(3, 0, "Invalid offset 3 (expected 0 to 2)");
-        this.writeByteArrayInvalidRangeAndCheck(0, -1, "Invalid length -1 (expected 0 to 2)");
-        this.writeByteArrayInvalidRangeAndCheck(1, 2, "Invalid length 2 (expected 0 to 1)");
-        this.writeByteArrayInvalidRangeAndCheck(1, Integer.MAX_VALUE, "Invalid length 2147483647 (expected 0 to 1)");
+    public void testWriteByteArrayInvalidRangeFailsBeforeWritingFails() {
+        this.writeByteArrayInvalidRangeAndCheck(
+            -1,
+            1,
+            "Invalid offset -1 < 0 or > 2"
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayInvalidRangeFailsBeforeWritingFails2() {
+        this.writeByteArrayInvalidRangeAndCheck(
+            3,
+            0,
+            "Invalid offset 3 < 0 or > 2"
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayInvalidRangeFailsBeforeWritingFails3() {
+        this.writeByteArrayInvalidRangeAndCheck(
+            0,
+            -1,
+            "Invalid length -1 < 0 or > 2"
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayInvalidRangeFailsBeforeWritingFails4() {
+        this.writeByteArrayInvalidRangeAndCheck(
+            1,
+            2,
+            "Invalid length 2 < 0 or > 1"
+        );
+    }
+
+    @Test
+    public void testWriteByteArrayInvalidRangeFailsBeforeWritingFails5() {
+        this.writeByteArrayInvalidRangeAndCheck(
+            1,
+            Integer.MAX_VALUE,
+            "Invalid length 2147483647 < 0 or > 1"
+        );
     }
 
     private void writeByteArrayInvalidRangeAndCheck(final int off,
                                                     final int len,
                                                     final String expectedMessage) {
         this.writeAndCheck(
-            (sdo) -> this.checkEquals(
-                expectedMessage,
+            (sdo) -> this.getMessageAndCheck(
                 assertThrows(
                     IndexOutOfBoundsException.class,
                     () -> sdo.write(new byte[]{1, 2}, off, len)
-                ).getMessage()
+                ),
+                expectedMessage
             ),
             ""
         );
