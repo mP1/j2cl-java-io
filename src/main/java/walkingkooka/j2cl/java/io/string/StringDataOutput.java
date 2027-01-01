@@ -81,12 +81,12 @@ final class StringDataOutput implements DataOutput {
 
         final int size = b.length;
         if (off < 0 || off > size) {
-            throw new IndexOutOfBoundsException("Invalid offset " + off + " (expected 0 to " + size + ")");
+            throw new IndexOutOfBoundsException("Invalid offset " + off + " < 0 or > " + size);
         }
 
         final int remaining = size - off;
         if (len < 0 || len > remaining) {
-            throw new IndexOutOfBoundsException("Invalid length " + len + " (expected 0 to " + remaining + ")");
+            throw new IndexOutOfBoundsException("Invalid length " + len + " < 0 or > " + remaining);
         }
 
         final int end = off + len;
