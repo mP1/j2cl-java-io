@@ -54,8 +54,30 @@ final class StringDataInput implements DataInput {
     }
 
     @Override
-    public void readFully(final byte[] b, final int off, final int len) throws IOException {
-        throw new UnsupportedOperationException();
+    public void readFully(final byte[] buffer,
+                          final int off,
+                          final int len) throws IOException {
+        Objects.requireNonNull(buffer, "buffer");
+
+        final int bufferLength = buffer.length;
+        if (off < 0 || off > bufferLength) {
+            throw new IndexOutOfBoundsException("Invalid offset " + off + " < 0 or > " + bufferLength);
+        }
+
+        if (len < 0) {
+            throw new IndexOutOfBoundsException("Invalid length " + len + " < 0");
+        }
+
+        final int last = off + len;
+        if (last > bufferLength) {
+            throw new IndexOutOfBoundsException("Invalid length " + len + " > " + (bufferLength - off));
+        }
+
+        int i = 0;
+        while (i < len) {
+            buffer[off + i] = this.readByte();
+            i++;
+        }
     }
 
     @Override

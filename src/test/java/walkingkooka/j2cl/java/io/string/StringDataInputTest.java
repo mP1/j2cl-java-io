@@ -21,7 +21,9 @@ import org.junit.jupiter.api.Test;
 import walkingkooka.ToStringTesting;
 import walkingkooka.collect.list.Lists;
 import walkingkooka.reflect.PackagePrivateClassTesting;
+import walkingkooka.reflect.ThrowableTesting;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.List;
@@ -29,6 +31,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public final class StringDataInputTest implements PackagePrivateClassTesting<StringDataInput>,
+    ThrowableTesting,
     ToStringTesting {
 
     @Test
@@ -851,6 +854,199 @@ public final class StringDataInputTest implements PackagePrivateClassTesting<Str
             expected,
             dataInput.skipBytes(skip),
             dataInput::toString
+        );
+    }
+
+    // readFully........................................................................................................
+
+    @Test
+    public void testReadFullyWithBufferFails() {
+        assertThrows(
+            NullPointerException.class,
+            () -> StringDataInput.with("")
+                .readFully(
+                    null,
+                    -1,
+                    0
+                )
+        );
+    }
+
+    @Test
+    public void testReadFullyWithNegativeOffsetFails() {
+        this.getMessageAndCheck(
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> StringDataInput.with("")
+                    .readFully(
+                        new byte[0],
+                        -1,
+                        0
+                    )
+            ),
+            "Invalid offset -1 < 0 or > 0"
+        );
+    }
+
+    @Test
+    public void testReadFullyWithNegativeLengthFails() {
+        this.getMessageAndCheck(
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> StringDataInput.with("")
+                    .readFully(
+                        new byte[0],
+                        0,
+                        -1
+                    )
+            ),
+            "Invalid length -1 < 0"
+        );
+    }
+
+    @Test
+    public void testReadFullyWithInvalidLengthFails() {
+        this.getMessageAndCheck(
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> StringDataInput.with("")
+                    .readFully(
+                        new byte[10],
+                        4,
+                        7
+                    )
+            ),
+            "Invalid length 7 > 6"
+        );
+    }
+
+    @Test
+    public void testReadFullyWithInvalidLengthFails2() {
+        this.getMessageAndCheck(
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> StringDataInput.with("")
+                    .readFully(
+                        new byte[1],
+                        0,
+                        2
+                    )
+            ),
+            "Invalid length 2 > 1"
+        );
+    }
+
+    @Test
+    public void testReadFullyWithEofFails() {
+        assertThrows(
+            EOFException.class,
+            () -> StringDataInput.with("11")
+                .readFully(
+                    new byte[2],
+                    0,
+                    2
+                )
+        );
+    }
+
+    @Test
+    public void testReadFullyWithZeroLength() throws IOException {
+        this.readFullyAndCheck(
+            StringDataInput.with("11,22,33,44"),
+            new byte[10],
+            0,
+            0,
+            new byte[10]
+        );
+    }
+
+    @Test
+    public void testReadFully() throws IOException {
+        this.readFullyAndCheck(
+            StringDataInput.with("11,22,33,44"),
+            new byte[1],
+            0,
+            1,
+            new byte[]{
+                11
+            }
+        );
+    }
+
+    @Test
+    public void testReadFully2() throws IOException {
+        this.readFullyAndCheck(
+            StringDataInput.with("11,22,33,44"),
+            new byte[3],
+            0,
+            1,
+            new byte[]{
+                11,
+                0,
+                0
+            }
+        );
+    }
+
+    @Test
+    public void testReadFullyEntireBuffer() throws IOException {
+        this.readFullyAndCheck(
+            StringDataInput.with("11,22,33,44"),
+            new byte[3],
+            0,
+            3,
+            new byte[]{
+                11,
+                22,
+                33
+            }
+        );
+    }
+
+    @Test
+    public void testReadFullyWithOffset() throws IOException {
+        this.readFullyAndCheck(
+            StringDataInput.with("11,22,33,44"),
+            new byte[3],
+            1,
+            1,
+            new byte[]{
+                0,
+                11,
+                0
+            }
+        );
+    }
+
+    @Test
+    public void testReadFullyWithOffset2() throws IOException {
+        this.readFullyAndCheck(
+            StringDataInput.with("11,22,33,44"),
+            new byte[3],
+            1,
+            2,
+            new byte[]{
+                0,
+                11,
+                22
+            }
+        );
+    }
+
+    private void readFullyAndCheck(final StringDataInput stringDataInput,
+                                   final byte[] buffer,
+                                   final int offset,
+                                   final int length,
+                                   final byte[] expected) throws IOException {
+        stringDataInput.readFully(
+            buffer,
+            offset,
+            length
+        );
+
+        this.checkEquals(
+            expected,
+            buffer
         );
     }
 
