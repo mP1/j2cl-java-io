@@ -57,7 +57,7 @@
                 <configuration>
                     <failOnError>true</failOnError>
                     <moduleName>test.Test</moduleName>
-                    <sourceLevel>1.8</sourceLevel>
+                    <sourceLevel>1.9</sourceLevel>
                     <logLevel>DEBUG</logLevel>
                     <style>PRETTY</style>
                 </configuration>
