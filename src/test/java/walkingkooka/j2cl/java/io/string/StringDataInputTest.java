@@ -23,6 +23,7 @@ import walkingkooka.collect.list.Lists;
 import walkingkooka.reflect.PackagePrivateClassTesting;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -771,6 +772,86 @@ public final class StringDataInputTest implements PackagePrivateClassTesting<Str
                 string
             );
         }
+    }
+
+    // skipBytes........................................................................................................
+
+    @Test
+    public void testSkipBytesWithZero() throws IOException {
+        final StringDataInput stringDataInput = StringDataInput.with("123");
+        stringDataInput.skipBytes(0);
+
+        this.readByteAndCheck(
+            stringDataInput,
+            (byte) 123
+        );
+    }
+
+    @Test
+    public void testSkipBytesWithMoreThanAvailable() throws IOException {
+        final StringReader stringReader = new StringReader("123456");
+        this.checkEquals(
+            6L,
+            stringReader.skip(7)
+        );
+
+        final StringDataInput stringDataInput = StringDataInput.with("11,22,33");
+        this.skipBytesAndCheck(
+            stringDataInput,
+            4,
+            3
+        );
+    }
+
+    @Test
+    public void testSkipBytesWithOne() throws IOException {
+        final StringDataInput stringDataInput = StringDataInput.with("11,22,33");
+
+        this.skipBytesAndCheck(
+            stringDataInput,
+            1
+        );
+
+        this.readByteAndCheck(
+            stringDataInput,
+            (byte) 22
+        );
+    }
+
+    @Test
+    public void testSkipBytesWithMany() throws IOException {
+        final StringDataInput stringDataInput = StringDataInput.with("11,22,33,44,55");
+        this.skipBytesAndCheck(
+            stringDataInput,
+            3
+        );
+        this.readByteAndCheck(
+            stringDataInput,
+            (byte) 44
+        );
+        this.readByteAndCheck(
+            stringDataInput,
+            (byte) 55
+        );
+    }
+
+    private void skipBytesAndCheck(final java.io.DataInput dataInput,
+                                   final int skip) throws IOException {
+        this.skipBytesAndCheck(
+            dataInput,
+            skip,
+            skip
+        );
+    }
+
+    private void skipBytesAndCheck(final java.io.DataInput dataInput,
+                                   final int skip,
+                                   final int expected) throws IOException {
+        this.checkEquals(
+            expected,
+            dataInput.skipBytes(skip),
+            dataInput::toString
+        );
     }
 
     // toString.........................................................................................................
