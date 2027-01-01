@@ -143,7 +143,7 @@ final class StringDataInput implements DataInput {
     }
 
     @Override
-    public String readUTF() throws IOException {
+    public String readUTF() {
         return this.readString();
     }
 
