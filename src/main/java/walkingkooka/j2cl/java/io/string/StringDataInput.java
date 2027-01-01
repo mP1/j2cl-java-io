@@ -43,8 +43,14 @@ final class StringDataInput implements DataInput {
     }
 
     @Override
-    public void readFully(final byte[] b) throws IOException {
-        throw new UnsupportedOperationException();
+    public void readFully(final byte[] buffer) throws IOException {
+        Objects.requireNonNull(buffer, "buffer");
+
+        this.readFully(
+            buffer,
+            0,
+            buffer.length
+        );
     }
 
     @Override
