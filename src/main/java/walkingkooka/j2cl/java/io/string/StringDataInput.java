@@ -54,7 +54,18 @@ final class StringDataInput implements DataInput {
 
     @Override
     public int skipBytes(final int n) throws IOException {
-        throw new UnsupportedOperationException();
+        int left = 0;
+
+        while (left < n) {
+            try {
+                this.readByte();
+            } catch (final EOFException ignore) {
+                break;
+            }
+            left++;
+        }
+
+        return left;
     }
 
     @Override
